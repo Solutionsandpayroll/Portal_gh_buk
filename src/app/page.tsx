@@ -62,8 +62,8 @@ const Dashboard = () => {
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
         </svg>
       ),
-      color: '#10b981',
-      colorLight: '#f0fdf4',
+      color: '#f59e0b',
+      colorLight: '#fffbeb',
       tag: 'Form. 03',
       subOptions: null,
     },

@@ -33,6 +33,7 @@ interface EvaluacionDetalle {
   notaPotencial: number | null;
   categoriaNineBox: string | null;
   feedback: string | null;
+  feedforward: string | null;
   estado: string;
   createdAt: string;
   evaluador: {
@@ -177,7 +178,11 @@ export default function EvaluacionDetallePage() {
       .then((r) => r.json())
       .then((data) => {
         if (data.error) setError(data.error);
-        else setEvaluacion(data);
+        else {
+          setEvaluacion(data);
+          // En evaluaciones ascendentes no hay "Desempeño del Cargo", iniciar en Competencias
+          if (data.tipo === 'ascendente') setTabActiva('competencias');
+        }
       })
       .catch(() => setError('Error al cargar la evaluación'))
       .finally(() => setLoading(false));
@@ -342,7 +347,7 @@ export default function EvaluacionDetallePage() {
             </div>
             <div className="ed-dato">
               <span className="ed-dato-label">Nine Box</span>
-              <span className={`ea-nine-box-value ea-nine-box--${evaluacion.categoriaNineBox?.includes('Alto') ? 'alto' : evaluacion.categoriaNineBox?.includes('Medio') ? 'medio' : 'bajo'}`}>
+              <span className="ea-nine-box-value" style={{ color: '#d97706', background: '#fffbeb' }}>
                 {evaluacion.categoriaNineBox || '—'}
               </span>
             </div>
@@ -576,12 +581,23 @@ export default function EvaluacionDetallePage() {
           </section>
         )}
 
-        {/* Retroalimentación */}
-        {evaluacion.feedback && (
+        {/* Retroalimentación y Feedforward */}
+        {(evaluacion.feedback || evaluacion.feedforward) && (
           <section className="form-section">
             <div className="section-header"><h2 className="section-title">Retroalimentación y Feedforward</h2></div>
-            <div style={{ padding: '1.5rem' }}>
-              <p style={{ color: '#475569', fontSize: '0.9rem', lineHeight: 1.6, whiteSpace: 'pre-wrap', margin: 0 }}>{evaluacion.feedback}</p>
+            <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              {evaluacion.feedback && (
+                <div>
+                  <h4 style={{ fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#ea580c', marginBottom: '0.5rem' }}>FEEDBACK – Retroalimentación sobre el desempeño</h4>
+                  <p style={{ color: '#475569', fontSize: '0.9rem', lineHeight: 1.6, whiteSpace: 'pre-wrap', margin: 0 }}>{evaluacion.feedback}</p>
+                </div>
+              )}
+              {evaluacion.feedforward && (
+                <div>
+                  <h4 style={{ fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#10b981', marginBottom: '0.5rem' }}>FEEDFORWARD – Orientación hacia el desarrollo</h4>
+                  <p style={{ color: '#475569', fontSize: '0.9rem', lineHeight: 1.6, whiteSpace: 'pre-wrap', margin: 0 }}>{evaluacion.feedforward}</p>
+                </div>
+              )}
             </div>
           </section>
         )}

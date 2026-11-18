@@ -33,6 +33,7 @@ export async function guardarEvaluacion(data: {
   cargo: string
   periodo: string
   feedback: string
+  feedforward: string
   respuestas: RespuestaItem[]
   respuestasPotencial: RespuestaItem[]
   calidad: number | null
@@ -105,6 +106,7 @@ export async function guardarEvaluacion(data: {
       notaPotencial: data.tipoEvaluacion === 'descendente' ? notaPotencial : null,
       categoriaNineBox: data.tipoEvaluacion === 'descendente' ? categoriaNineBox : null,
       feedback: data.feedback,
+      feedforward: data.feedforward,
       estado: "completada",
       respuestas: { create: todas.map(r => ({ competenciaId: r.competenciaId, puntuacion: r.puntuacion, nivel: r.nivel })) },
     },

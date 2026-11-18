@@ -55,6 +55,7 @@ model Evaluacion {
   notaPotencial           Decimal? @map("nota_potencial")
   categoriaNineBox        String?  @map("categoria_nine_box")
   feedback                String?
+  feedforward             String?
   estado                  String   @default("completada")
   createdAt               DateTime @default(now()) @map("created_at")
 

@@ -44,7 +44,7 @@
 }
 
 .ea-step--done .ea-step-circle {
-  background: #10b981;
+  background: #f59e0b;
   color: #fff;
 }
 
@@ -78,14 +78,14 @@
 }
 
 .ea-score-card:hover {
-  border-color: var(--accent);
-  background: var(--accent-light);
+  border-color: #f59e0b;
+  background: #fffbeb;
 }
 
 .ea-score-card--active {
-  border-color: var(--navy-800);
-  background: #eef2ff;
-  box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+  border-color: #f59e0b;
+  background: #fffbeb;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
 }
 
 .ea-score-card-header {
@@ -112,7 +112,7 @@
 }
 
 .ea-score-card--active .ea-score-card-num {
-  background: var(--navy-800);
+  background: #f59e0b;
   color: #fff;
 }
 
@@ -126,7 +126,7 @@
 }
 
 .ea-score-card--active .ea-score-card-label {
-  color: var(--navy-800);
+  color: #d97706;
 }
 
 .ea-score-card-desc {
@@ -166,9 +166,9 @@
 
 .ea-nota-final--highlight {
   padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
 }
 
 .ea-nota-final--highlight .ea-nota-label {
@@ -228,9 +228,9 @@
 }
 
 .ea-nota-final-big--highlight {
-  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
   border: none;
-  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.35);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
 }
 
 .ea-nota-final-big--highlight .ea-nota-label {
@@ -433,11 +433,11 @@
 }
 
 .ea-nine-box-cell--active {
-  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-  border-color: #1e3a8a;
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+  border-color: #d97706;
   color: #fff;
   font-weight: 800;
-  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
   transform: scale(1.05);
 }
 
@@ -476,5 +476,142 @@
   }
   .ea-score-card-header {
     min-width: auto;
+  }
+}
+
+/* Portada de guía de evaluación */
+.ea-guide-block {
+  background: #fff;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  animation: fadeUp 0.5s ease both;
+}
+
+.ea-guide-block:nth-child(2) { animation-delay: 0.1s; }
+.ea-guide-block:nth-child(3) { animation-delay: 0.2s; }
+
+.ea-guide-block--highlight {
+  background: #fff7ed;
+}
+
+.ea-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ea580c;
+  margin-bottom: 0.5rem;
+}
+
+.ea-guide-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy-800);
+  margin: 0 0 0.6rem;
+}
+
+.ea-guide-head .ea-guide-title {
+  margin: 0;
+  color: #ea580c;
+}
+
+.ea-guide-text {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin: 0 0 0.75rem;
+}
+
+.ea-guide-text:last-child {
+  margin-bottom: 0;
+}
+
+.ea-guide-text strong {
+  color: var(--text-primary);
+}
+
+.ea-guide-scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  padding: 0 1.5rem;
+  animation: fadeUp 0.5s ease both;
+  animation-delay: 0.3s;
+}
+
+.ea-guide-scale-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1rem 0.5rem;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.ea-guide-scale-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--navy-800);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.ea-guide-scale-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Badge de peso relativo */
+.ea-peso-badge {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.15rem 0.6rem;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ea-peso-badge--info {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ea-guide-desc {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0 0 0.4rem;
+}
+
+.ea-guide-hint {
+  font-style: italic;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .ea-guide-scale {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

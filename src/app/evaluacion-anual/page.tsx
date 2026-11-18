@@ -23,7 +23,7 @@ interface RespuestaState {
 }
 
 const PASOS_DESCENDENTE = ['Datos', 'Desempeño del Cargo', 'Competencias', 'Potencial', 'Retroalimentación'];
-const PASOS_ASCENDENTE = ['Datos', 'Competencias', 'Retroalimentación'];
+const PASOS_ASCENDENTE = ['Datos', 'Competencias'];
 
 const CARGOS: { value: string; label: string; nivel: string }[] = [
   { value: 'auxiliar',    label: 'Auxiliares',    nivel: 'operativo' },
@@ -304,11 +304,13 @@ export default function EvaluacionAnualPage() {
   const userName = session?.user?.name || 'Usuario Corporativo';
 
   const [paso, setPaso] = useState(1);
+  const [iniciado, setIniciado] = useState(false);
   const [tipoEvaluacion, setTipoEvaluacion] = useState<'descendente' | 'ascendente'>('descendente');
   const [evaluado, setEvaluado] = useState('');
   const [cargo, setCargo] = useState('');
   const [fecha, setFecha] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [feedforward, setFeedforward] = useState('');
   const [periodo, setPeriodo] = useState(String(new Date().getFullYear()));
   const [calidad, setCalidad] = useState<Score>(null);
   const [cantidadProductividad, setCantidadProductividad] = useState<Score>(null);
@@ -374,13 +376,20 @@ export default function EvaluacionAnualPage() {
   const cargoNivel = CARGOS.find(c => c.value === cargo)?.nivel || '';
   const peso = PESOS_VAL[cargoNivel] || { transversal: 0.5, nivel: 0.5 };
 
-  const notaCompetencias = useMemo(() => {
+  const detalleCompetencias = useMemo(() => {
     const trans = respuestasDesempeno.filter(r => r.puntuacion !== null && r.nivel === cargoNivel && todasCompetencias.find(c => c.id === r.competenciaId)?.tipo === 'transversal') as { puntuacion: number }[];
     const niv = respuestasDesempeno.filter(r => r.puntuacion !== null && r.nivel === cargoNivel && todasCompetencias.find(c => c.id === r.competenciaId)?.tipo !== 'transversal') as { puntuacion: number }[];
     const promTrans = trans.length > 0 ? trans.reduce((s, r) => s + r.puntuacion, 0) / trans.length : 0;
     const promNiv = niv.length > 0 ? niv.reduce((s, r) => s + r.puntuacion, 0) / niv.length : 0;
-    return (trans.length > 0 || niv.length > 0) ? (promTrans * peso.transversal) + (promNiv * peso.nivel) : null;
+    const nota = (trans.length > 0 || niv.length > 0) ? (promTrans * peso.transversal) + (promNiv * peso.nivel) : null;
+    return {
+      promTrans: trans.length > 0 ? promTrans : null,
+      promNiv: niv.length > 0 ? promNiv : null,
+      nota,
+    };
   }, [respuestasDesempeno, cargoNivel, peso, todasCompetencias]);
+
+  const notaCompetencias = detalleCompetencias.nota;
 
   const notaDesempenoCargo = useMemo(() => {
     if (calidad === null || cantidadProductividad === null || tiempoOportunidad === null) return null;
@@ -415,6 +424,7 @@ export default function EvaluacionAnualPage() {
         cargo,
         periodo,
         feedback,
+        feedforward,
         respuestas: cDes,
         respuestasPotencial: cPot,
         calidad: tipoEvaluacion === 'descendente' ? calidad : null,
@@ -426,6 +436,81 @@ export default function EvaluacionAnualPage() {
     } catch (err) { setSubmitError(err instanceof Error ? err.message : 'Error al guardar.'); }
     finally { setIsSubmitting(false); }
   };
+
+  if (!iniciado) {
+    return (
+      <div className="destr-page">
+        <header className="destr-header">
+          <div className="destr-header-inner">
+            <div className="destr-header-brand"><img src="/Logo syp.png" alt="Solutions & Payroll" className="destr-logo" /><div className="destr-brand-text"><span className="destr-brand-name">Solutions & Payroll</span><span className="destr-brand-sub">Gestión Humana</span></div></div>
+            <div className="destr-header-right"><div className="destr-user"><div className="destr-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></div><span className="destr-username">{userName}</span></div></div>
+          </div>
+        </header>
+
+        <div className="destr-hero">
+          <div className="destr-hero-inner">
+            <Link href="/" className="destr-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 5l-7 7 7 7" /></svg>Volver al inicio</Link>
+            <span className="destr-badge">Guía de evaluación</span>
+            <h1>Evaluación de Desempeño S&amp;P</h1>
+            <p>Antes de comenzar, revisa la metodología y cómo calificar correctamente.</p>
+          </div>
+        </div>
+
+        <main className="destr-main">
+          <section className="form-section" style={{ maxWidth: 1000, margin: '0 auto', paddingBottom: '2rem' }}>
+            <div className="ea-guide-block">
+              <h2 className="ea-guide-title">Metodología de evaluación</h2>
+              <p className="ea-guide-text">
+                El modelo utiliza una escala de valoración de <strong>1 a 5</strong>, inspirada en la metodología <strong>BARS (Behaviorally Anchored Rating Scales)</strong>, que permite evaluar el desempeño a partir de <strong>comportamientos observables</strong>. Cada pregunta o enunciado cuenta con cinco niveles de valoración, acompañados de anclajes conductuales que describen lo que representa cada calificación.
+              </p>
+            </div>
+
+            <div className="ea-guide-block ea-guide-block--highlight">
+              <div className="ea-guide-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <h2 className="ea-guide-title">Importante para calificar</h2>
+              </div>
+              <p className="ea-guide-text">
+                Lee cuidadosamente los comportamientos descritos en los cinco niveles <strong>antes</strong> de seleccionar una respuesta. Identifica cuál de ellos corresponde mejor a lo observado en la persona durante el periodo evaluado y, posteriormente, selecciona el número asociado a ese comportamiento.
+              </p>
+              <p className="ea-guide-text">
+                No asignes una calificación basándote únicamente en una percepción general o en el número. La valoración debe estar sustentada en <strong>comportamientos observables, situaciones concretas y evidencias</strong>.
+              </p>
+            </div>
+
+            <div className="ea-guide-scale">
+              {[
+                { n: 5, l: 'Sobresaliente' },
+                { n: 4, l: 'Superior' },
+                { n: 3, l: 'Esperado' },
+                { n: 2, l: 'Bajo' },
+                { n: 1, l: 'Muy bajo' },
+              ].map(item => (
+                <div key={item.n} className="ea-guide-scale-item">
+                  <span className="ea-guide-scale-num">{item.n}</span>
+                  <span className="ea-guide-scale-label">{item.l}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="form-actions" style={{ justifyContent: 'center', gap: '1rem' }}>
+              <Link href="/" className="btn-cancel" style={{ padding: '0.75rem 2.5rem' }}>Cancelar</Link>
+              <button type="button" className="btn-submit" onClick={() => setIniciado(true)} style={{ padding: '0.75rem 2.5rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                Comenzar evaluación
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="16" height="16">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   if (submitted) {
     return (
@@ -462,7 +547,7 @@ export default function EvaluacionAnualPage() {
                     {resultado.categoriaNineBox && (
                       <div className="ea-nota-compacta">
                         <span className="ea-nota-compacta-label">Nine Box</span>
-                        <span className={`ea-nine-box-value ea-nine-box--${resultado.categoriaNineBox.includes('Alto') ? 'alto' : resultado.categoriaNineBox.includes('Medio') ? 'medio' : 'bajo'}`}>
+                        <span className="ea-nine-box-value" style={{ color: '#d97706', background: '#fffbeb' }}>
                           {resultado.categoriaNineBox}
                         </span>
                       </div>
@@ -478,7 +563,7 @@ export default function EvaluacionAnualPage() {
             </div>
           )}
           <div className="success-actions">
-            <button className="btn-outline-destr" onClick={() => { setEvaluado(''); setCargo(''); setFecha(''); setFeedback(''); setTodasRespuestas([]); setPaso(1); setSubmitted(false); setSubmitError(null); setResultado(null); }}>Nueva evaluación</button>
+            <button className="btn-outline-destr" onClick={() => { setEvaluado(''); setCargo(''); setFecha(''); setFeedback(''); setFeedforward(''); setTodasRespuestas([]); setPaso(1); setSubmitted(false); setSubmitError(null); setResultado(null); setIniciado(false); }}>Nueva evaluación</button>
             <Link href="/" className="btn-primary-destr">Volver al inicio</Link>
           </div>
         </div>
@@ -550,7 +635,7 @@ export default function EvaluacionAnualPage() {
           {/* Desempeño del Cargo - solo descendente, paso 2 */}
           {paso === 2 && tipoEvaluacion === 'descendente' && (
             <section className="form-section form-section--competencias">
-              <div className="section-header"><h2 className="section-title">Desempeño en el Cargo</h2><p className="section-subtitle">Evalúa el cumplimiento de las responsabilidades del cargo</p></div>
+              <div className="section-header"><h2 className="section-title">Desempeño en el Cargo<span className="ea-peso-badge">Peso: 60% del resultado</span></h2><p className="section-subtitle">Evalúa el cumplimiento de las responsabilidades del cargo</p></div>
               <div className="competencias-group">
                 <div className="competencias-list">
                   {desempenoCargo.map((dim) => {
@@ -587,11 +672,11 @@ export default function EvaluacionAnualPage() {
           {cargoNivel && (
             ((paso === 3 && tipoEvaluacion === 'descendente') || (paso === 2 && tipoEvaluacion === 'ascendente')) && (
               <section className="form-section form-section--competencias">
-                <div className="section-header"><h2 className="section-title">{TIPO_TITULO[cargoNivel] || cargoNivel}</h2><p className="section-subtitle">Selecciona una opción por competencia</p></div>
+                <div className="section-header"><h2 className="section-title">{TIPO_TITULO[cargoNivel] || cargoNivel}<span className="ea-peso-badge">Peso: 40% del resultado</span></h2><p className="section-subtitle">Selecciona una opción por competencia</p></div>
                 {loading ? <div className="ea-loading">Cargando...</div> : (
                   <>
                     <div className="competencias-group">
-                      <h3 className="competencias-group-title">Transversales</h3>
+                      <h3 className="competencias-group-title">Transversales<span className="ea-peso-badge">{Math.round(peso.transversal * 100)}% de las competencias</span></h3>
                       <div className="competencias-list">
                         {todasCompetencias.filter(c => c.tipo === 'transversal').map(comp => {
                           const d = definiciones[comp.nombre] || { descripcion: '', pregunta: '' };
@@ -601,7 +686,7 @@ export default function EvaluacionAnualPage() {
                       </div>
                     </div>
                     <div className="competencias-group">
-                      <h3 className="competencias-group-title competencias-group-title--estrategico">Nivel {TIPO_TITULO[cargoNivel] || cargoNivel}</h3>
+                      <h3 className="competencias-group-title competencias-group-title--estrategico">Nivel {TIPO_TITULO[cargoNivel] || cargoNivel}<span className="ea-peso-badge">{Math.round(peso.nivel * 100)}% de las competencias</span></h3>
                       <div className="competencias-list">
                         {todasCompetencias.filter(c => c.tipo === cargoNivel).map(comp => {
                           const d = definiciones[comp.nombre] || { descripcion: '', pregunta: '' };
@@ -619,7 +704,7 @@ export default function EvaluacionAnualPage() {
           {/* Potencial - solo descendente, paso 4 */}
           {paso === 4 && tipoEvaluacion === 'descendente' && (
             <section className="form-section form-section--competencias">
-              <div className="section-header"><h2 className="section-title">{TIPO_TITULO.potencial}</h2><p className="section-subtitle">Selecciona una opción por competencia</p></div>
+              <div className="section-header"><h2 className="section-title">{TIPO_TITULO.potencial}<span className="ea-peso-badge ea-peso-badge--info">Informativo · No aporta al resultado</span></h2><p className="section-subtitle">Selecciona una opción por competencia</p></div>
               <div className="competencias-group">
                 <div className="competencias-list">
                   {todasCompetencias.filter(c => c.tipo === 'potencial').map(comp => {
@@ -632,21 +717,35 @@ export default function EvaluacionAnualPage() {
             </section>
           )}
 
-          {/* Retroalimentación y Feedforward - descendente paso 5, ascendente paso 3 */}
-          {((paso === 5 && tipoEvaluacion === 'descendente') || (paso === 3 && tipoEvaluacion === 'ascendente')) && (
+          {/* Retroalimentación y Feedforward - solo descendente paso 5 */}
+          {paso === 5 && tipoEvaluacion === 'descendente' && (
+            <>
             <section className="form-section">
-              <div className="section-header"><h2 className="section-title">Retroalimentación y Feedforward</h2></div>
-              <div className="form-grid">
+              <div className="section-header"><h2 className="section-title">FEEDBACK – Retroalimentación sobre el desempeño</h2></div>
+              <div className="form-grid" style={{ padding: '1.25rem 1.5rem 0' }}>
                 <div className="form-group form-group--full">
-                  <label className="field-label">Comentarios y retroalimentación</label>
-                  <textarea className="field-input" rows={6} value={feedback} onChange={e => setFeedback(e.target.value)} placeholder="Resumen de la retroalimentación: fortalezas identificadas, áreas de mejora, compromisos de desarrollo y acciones futuras acordadas con el evaluado..." style={{ width: '100%', maxWidth: '100%' }} />
+                  <p className="ea-guide-desc" style={{ marginTop: 0 }}>Describe los comportamientos, logros y aspectos por fortalecer observados durante el periodo evaluado, utilizando ejemplos concretos y evidencias relacionadas con las competencias y responsabilidades del cargo.</p>
+                  <p className="ea-guide-desc ea-guide-hint">Puedes apoyarte en preguntarte: ¿Qué hizo? ¿Cómo lo hizo? ¿Qué resultados y comportamientos observamos?</p>
+                  <textarea className="field-input" rows={5} value={feedback} onChange={e => setFeedback(e.target.value)} placeholder="Retroalimentación sobre el desempeño observado..." style={{ width: '100%', maxWidth: '100%' }} required />
                 </div>
               </div>
             </section>
+
+            <section className="form-section">
+              <div className="section-header"><h2 className="section-title">FEEDFORWARD – Orientación hacia el desarrollo</h2></div>
+              <div className="form-grid" style={{ padding: '1.25rem 1.5rem 0' }}>
+                <div className="form-group form-group--full">
+                  <p className="ea-guide-desc" style={{ marginTop: 0 }}>Propón acciones, comportamientos o estrategias concretas que la persona pueda incorporar para potenciar sus fortalezas, cerrar brechas y mejorar su desempeño futuro.</p>
+                  <p className="ea-guide-desc ea-guide-hint">Puedes apoyarte en preguntarte: ¿Qué puede hacer diferente o fortalecer de ahora en adelante? ¿Cómo puede avanzar?</p>
+                  <textarea className="field-input" rows={5} value={feedforward} onChange={e => setFeedforward(e.target.value)} placeholder="Acciones y orientaciones para el desarrollo futuro..." style={{ width: '100%', maxWidth: '100%' }} required />
+                </div>
+              </div>
+            </section>
+            </>
           )}
 
           {/* Resumen - último paso según tipo */}
-          {((paso === 5 && tipoEvaluacion === 'descendente') || (paso === 3 && tipoEvaluacion === 'ascendente')) && (resultadoGlobal !== null || notaCompetencias !== null || notaPotencial !== null) && (
+          {((paso === 5 && tipoEvaluacion === 'descendente') || (paso === 2 && tipoEvaluacion === 'ascendente')) && (resultadoGlobal !== null || notaCompetencias !== null || notaPotencial !== null) && (
             <div className="ea-resumen">
               {tipoEvaluacion === 'descendente' && notaDesempenoCargo !== null && (
                 <div className="ea-nota-final">
@@ -654,9 +753,21 @@ export default function EvaluacionAnualPage() {
                   <span className="ea-nota-value">{notaDesempenoCargo.toFixed(1)}</span>
                 </div>
               )}
+              {detalleCompetencias.promTrans !== null && (
+                <div className="ea-nota-final">
+                  <span className="ea-nota-label">Transversales</span>
+                  <span className="ea-nota-value">{detalleCompetencias.promTrans.toFixed(1)}</span>
+                </div>
+              )}
+              {detalleCompetencias.promNiv !== null && (
+                <div className="ea-nota-final">
+                  <span className="ea-nota-label">Por nivel</span>
+                  <span className="ea-nota-value">{detalleCompetencias.promNiv.toFixed(1)}</span>
+                </div>
+              )}
               {notaCompetencias !== null && (
                 <div className="ea-nota-final">
-                  <span className="ea-nota-label">Competencias</span>
+                  <span className="ea-nota-label">Promedio Competencias</span>
                   <span className="ea-nota-value">{notaCompetencias.toFixed(1)}</span>
                 </div>
               )}
@@ -670,7 +781,7 @@ export default function EvaluacionAnualPage() {
                 <div className="ea-nota-final">
                   <span className="ea-nota-label">Potencial</span>
                   <span className="ea-nota-value">{notaPotencial.toFixed(1)}</span>
-                  {categoriaNineBox && <span className={`ea-nine-box-preview ea-nine-box--${categoriaNineBox.includes('Alto') ? 'alto' : categoriaNineBox.includes('Medio') ? 'medio' : 'bajo'}`}>{categoriaNineBox}</span>}
+                  {categoriaNineBox && <span className="ea-nine-box-preview" style={{ color: '#d97706', background: '#fffbeb' }}>{categoriaNineBox}</span>}
                 </div>
               )}
             </div>
@@ -681,7 +792,7 @@ export default function EvaluacionAnualPage() {
           <div className="form-actions">
             {paso > 1 && <button type="button" className="btn-cancel" onClick={() => setPaso(p => p - 1)}>← Anterior</button>}
             <Link href="/" className="btn-cancel">Cancelar</Link>
-            {paso < (tipoEvaluacion === 'descendente' ? 5 : 3) ? (
+            {paso < (tipoEvaluacion === 'descendente' ? 5 : 2) ? (
               <button type="button" className="btn-submit" onClick={(e) => { e.preventDefault(); setPaso(p => p + 1); }} disabled={!puedeAvanzar && paso === 1}>
                 Siguiente →
               </button>
