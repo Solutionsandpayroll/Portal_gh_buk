@@ -364,22 +364,10 @@ export async function GET(request: Request) {
 
       // Agregar filas de datos
       evaluaciones.forEach((ev) => {
-        // Calcular promedios
-        const respuestasCompetencias = ev.respuestas.filter(r => r.competencia.tipo !== 'potencial')
-        const promCompetencias = respuestasCompetencias.length > 0
-          ? respuestasCompetencias.reduce((sum, r) => sum + r.puntuacion, 0) / respuestasCompetencias.length
-          : null
-
         // Calcular promedio desempeño cargo
         let promDesempeno = null
         if (ev.calidad !== null && ev.cantidadProductividad !== null && ev.tiempoOportunidad !== null) {
           promDesempeno = (ev.calidad + ev.cantidadProductividad + ev.tiempoOportunidad) / 3
-        }
-
-        // Calcular resultado global
-        let resultadoGlobal = null
-        if (promDesempeno !== null && promCompetencias !== null) {
-          resultadoGlobal = (promDesempeno * 0.6) + (promCompetencias * 0.4)
         }
 
         const rowData: any = {
@@ -392,7 +380,7 @@ export async function GET(request: Request) {
           cantidad: ev.cantidadProductividad ?? "—",
           tiempo: ev.tiempoOportunidad ?? "—",
           promDesempeno: promDesempeno !== null ? promDesempeno.toFixed(1) : "—",
-          resultadoGlobal: resultadoGlobal !== null ? resultadoGlobal.toFixed(1) : (ev.notaFinal ? Number(ev.notaFinal).toFixed(1) : "—"),
+          resultadoGlobal: ev.notaFinal !== null ? Number(ev.notaFinal).toFixed(1) : "—",
           potencial: ev.notaPotencial ? Number(ev.notaPotencial).toFixed(1) : "—",
           ninebox: ev.categoriaNineBox || "—",
         }
@@ -438,6 +426,8 @@ export async function GET(request: Request) {
         ...tacticas.map(c => ({ header: c.nombre, key: `tac_${c.id}`, width: 20 })),
         // Competencias Estratégicas
         ...estrategicas.map(c => ({ header: c.nombre, key: `est_${c.id}`, width: 20 })),
+        // Calificación total del jefe
+        { header: "Resultado Global", key: "resultadoGlobal", width: 18 },
       ]
 
       worksheet.columns = allColumns
@@ -450,6 +440,7 @@ export async function GET(request: Request) {
           cargo: ev.cargo || "—",
           periodo: ev.periodo,
           fecha: new Date(ev.createdAt).toLocaleDateString("es-CO"),
+          resultadoGlobal: ev.notaFinal !== null ? Number(ev.notaFinal).toFixed(1) : "—",
         }
 
         // Inicializar todas las competencias con "-"
