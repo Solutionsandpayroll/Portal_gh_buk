@@ -69,7 +69,7 @@ const Dashboard = () => {
     },
   ];
 
-  const formulariosVisibles = rol === 'admin' ? formularios : formularios.filter(f => f.id !== 3);
+  const formulariosVisibles = formularios;
 
   return (
     <div className="dashboard-root">

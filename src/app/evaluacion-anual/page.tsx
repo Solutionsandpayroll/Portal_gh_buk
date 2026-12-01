@@ -331,7 +331,7 @@ export default function EvaluacionAnualPage() {
   } | null>(null);
   const [usuariosDB, setUsuariosDB] = useState<string[]>([]);
 
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); fetch('/api/usuarios').then(r => r.json()).then(d => { if (Array.isArray(d)) setUsuariosDB(d); }).catch(() => {}); }, []);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); fetch('/api/empleados').then(r => r.json()).then(d => { if (Array.isArray(d)) setUsuariosDB(d); }).catch(() => {}); }, []);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [paso]);
 
   useEffect(() => {

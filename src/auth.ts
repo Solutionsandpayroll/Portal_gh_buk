@@ -80,6 +80,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.entraidSub = sub
         token.userId = dbUser.id
         token.rol = dbUser.rol
+
+        // Backfill: vincular evaluaciones previas sin cuenta cuyo nombre completo
+        // del listado maestro coincida con el correo de quien inicia sesión.
+        const empleado = await prisma.empleadoLista.findFirst({ where: { email } })
+        if (empleado) {
+          await prisma.evaluacion.updateMany({
+            where: { evaluadoId: null, evaluadoNombre: empleado.nombreCompleto },
+            data: { evaluadoId: dbUser.id },
+          })
+        }
       }
       return token
     },

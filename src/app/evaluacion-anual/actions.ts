@@ -47,10 +47,16 @@ export async function guardarEvaluacion(data: {
   const evaluador = await prisma.user.findUnique({ where: { entraidSub: session.user.id } })
   if (!evaluador) throw new Error("Usuario evaluador no encontrado")
 
-  // Buscar al usuario evaluado por nombre para vincular su ID
-  const evaluadoUser = await prisma.user.findFirst({
-    where: { name: data.evaluadoNombre },
+  // Vincular al evaluado con su cuenta: el desplegable trae el nombre completo del
+  // listado maestro (EmpleadoLista). Se resuelve la cuenta por correo; si no hay
+  // correo (p.ej. "N/A") no se vincula, y cae a una búsqueda por nombre (legacy).
+  const empleado = await prisma.empleadoLista.findUnique({
+    where: { nombreCompleto: data.evaluadoNombre },
   })
+  const correoEvaluado = empleado?.email || null
+  const evaluadoUser = correoEvaluado
+    ? await prisma.user.findFirst({ where: { email: correoEvaluado } })
+    : await prisma.user.findFirst({ where: { name: data.evaluadoNombre } })
 
   const todas = [...data.respuestas, ...data.respuestasPotencial]
   const todosIds = [...new Set(todas.map(r => r.competenciaId))]
