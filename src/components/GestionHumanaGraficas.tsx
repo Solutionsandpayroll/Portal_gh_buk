@@ -83,7 +83,7 @@ export function GestionHumanaGraficas({ evaluaciones }: { evaluaciones: Evaluaci
     });
 
     // Competencias Transversales (promedio)
-    const transversales = ["ACTÚA CON INTEGRIDAD", "ORIENTACIÓN AL CLIENTE", "ADAPTACIÓN AL CAMBIO"];
+    const transversales = ["RESPONSABILIDAD POR LOS RESULTADOS (ACCOUNTABILITY)", "ORIENTACIÓN AL CLIENTE", "ADAPTACIÓN AL CAMBIO"];
     const compTransversales = transversales.map(nombre => {
       const vals = evaluaciones.flatMap(e => e.respuestas.filter(r => r.competencia.nombre === nombre).map(r => r.puntuacion));
       const promedio = vals.length > 0 ? vals.reduce((s, v) => s + v, 0) / vals.length : 0;

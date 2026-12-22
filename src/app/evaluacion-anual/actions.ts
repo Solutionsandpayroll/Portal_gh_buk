@@ -40,6 +40,7 @@ export async function guardarEvaluacion(data: {
   cantidadProductividad: number | null
   tiempoOportunidad: number | null
   tipoEvaluacion: 'descendente' | 'ascendente'
+  sst: { normas: boolean; prevencion: boolean; autocuidado: boolean; reporte: boolean; participacion: boolean }
 }) {
   const session = await auth()
   if (!session?.user?.id) throw new Error("No autorizado")
@@ -113,6 +114,11 @@ export async function guardarEvaluacion(data: {
       categoriaNineBox: data.tipoEvaluacion === 'descendente' ? categoriaNineBox : null,
       feedback: data.feedback,
       feedforward: data.feedforward,
+      sstNormas: data.sst.normas,
+      sstPrevencion: data.sst.prevencion,
+      sstAutocuidado: data.sst.autocuidado,
+      sstReporte: data.sst.reporte,
+      sstParticipacion: data.sst.participacion,
       estado: "completada",
       respuestas: { create: todas.map(r => ({ competenciaId: r.competenciaId, puntuacion: r.puntuacion, nivel: r.nivel })) },
     },

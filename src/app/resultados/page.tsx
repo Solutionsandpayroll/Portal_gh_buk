@@ -24,6 +24,11 @@ interface EvalItem {
   notaFinal: number | null;
   notaPotencial: number | null;
   categoriaNineBox: string | null;
+  sstNormas: boolean | null;
+  sstPrevencion: boolean | null;
+  sstAutocuidado: boolean | null;
+  sstReporte: boolean | null;
+  sstParticipacion: boolean | null;
   estado: string;
   createdAt: string;
   evaluador: { name: string };
@@ -33,6 +38,12 @@ interface EvalItem {
 const TIPO_LABEL: Record<string, string> = {
   estrategico: 'Estratégico', tactico: 'Táctico', operativo: 'Operativo', general: 'General',
 };
+
+function sstBadge(v: boolean | null | undefined) {
+  const color = v === true ? '#047857' : v === false ? '#b91c1c' : '#94a3b8';
+  const bg = v === true ? '#ecfdf5' : v === false ? '#fef2f2' : '#f1f5f9';
+  return <span style={{ fontSize: '0.78rem', fontWeight: 700, padding: '0.2rem 0.55rem', borderRadius: 999, color, background: bg }}>{v === true ? 'Sí' : v === false ? 'No' : '—'}</span>;
+}
 
 export default function ResultadosPage() {
   const { data: session } = useSession();
@@ -266,6 +277,15 @@ export default function ResultadosPage() {
                   <th>Evaluador</th>
                   <th>Periodo</th>
                   <th>Competencias</th>
+                  {tabActiva === 'descendente' && (
+                    <>
+                      <th>Normas</th>
+                      <th>Prevención</th>
+                      <th>Autocuidado</th>
+                      <th>Reporte</th>
+                      <th>Participación</th>
+                    </>
+                  )}
                   <th>Fecha</th>
                   <th></th>
                 </tr>
@@ -277,6 +297,15 @@ export default function ResultadosPage() {
                     <td>{eva.evaluador.name}</td>
                     <td>{eva.periodo}</td>
                     <td><span className="me-nota">{eva.notaFinal !== null ? Number(eva.notaFinal).toFixed(1) : '—'}</span></td>
+                    {tabActiva === 'descendente' && (
+                      <>
+                        <td>{sstBadge(eva.sstNormas)}</td>
+                        <td>{sstBadge(eva.sstPrevencion)}</td>
+                        <td>{sstBadge(eva.sstAutocuidado)}</td>
+                        <td>{sstBadge(eva.sstReporte)}</td>
+                        <td>{sstBadge(eva.sstParticipacion)}</td>
+                      </>
+                    )}
                     <td className="me-td-date">{new Date(eva.createdAt).toLocaleDateString('es-CO')}</td>
                     <td><Link href={`/evaluacion/${eva.id}`} className="me-ver-btn">Ver<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7" /></svg></Link></td>
                   </tr>

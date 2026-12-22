@@ -56,6 +56,11 @@ model Evaluacion {
   categoriaNineBox        String?  @map("categoria_nine_box")
   feedback                String?
   feedforward             String?
+  sstNormas               Boolean? @map("sst_normas")
+  sstPrevencion           Boolean? @map("sst_prevencion")
+  sstAutocuidado          Boolean? @map("sst_autocuidado")
+  sstReporte              Boolean? @map("sst_reporte")
+  sstParticipacion        Boolean? @map("sst_participacion")
   estado                  String   @default("completada")
   createdAt               DateTime @default(now()) @map("created_at")
 

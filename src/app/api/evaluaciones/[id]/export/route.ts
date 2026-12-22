@@ -133,6 +133,23 @@ export async function GET(
     notaRow.font = { bold: true, size: 14 }
     notaRow.alignment = { horizontal: "left" }
 
+    // Criterios SGI - SST (independientes del resultado global)
+    const sstRows: { label: string; value: boolean | null }[] = [
+      { label: "Cumplimiento de normas", value: evaluacion.sstNormas },
+      { label: "Prevención de riesgos", value: evaluacion.sstPrevencion },
+      { label: "Autocuidado", value: evaluacion.sstAutocuidado },
+      { label: "Reporte oportuno", value: evaluacion.sstReporte },
+      { label: "Participación en SST", value: evaluacion.sstParticipacion },
+    ];
+    if (sstRows.some((r) => r.value !== null && r.value !== undefined)) {
+      sheet.addRow({ label: "", value: "", puntuacion: "" })
+      const sstHeader = sheet.addRow({ label: "Criterios SGI - SST", value: "", puntuacion: "Respuesta" })
+      sstHeader.font = { bold: true }
+      for (const r of sstRows) {
+        sheet.addRow({ label: r.label, value: "", puntuacion: r.value === true ? "Sí" : r.value === false ? "No" : "—" })
+      }
+    }
+
     // Estilos
     sheet.eachRow((row, rowNumber) => {
       row.eachCell((cell) => {

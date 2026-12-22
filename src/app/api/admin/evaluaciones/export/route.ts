@@ -8,6 +8,10 @@ function escXml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 }
 
+function sstText(v: boolean | null | undefined): string {
+  return v === null || v === undefined ? "—" : v ? "Sí" : "No"
+}
+
 // Función para generar gráfica de Matriz Nine Box
 function generarMatrizNineBox(datos: { nombre: string; desempeno: number; potencial: number }[]): Buffer {
   const canvas = createCanvas(500, 500)
@@ -358,6 +362,12 @@ export async function GET(request: Request) {
         // Nota Potencial y Nine Box
         { header: "Nota Potencial", key: "potencial", width: 15 },
         { header: "Nine Box", key: "ninebox", width: 25 },
+        // Criterios SGI - SST (independientes del resultado global)
+        { header: "SGI-SST: Cumplimiento de normas", key: "sstNormas", width: 24 },
+        { header: "SGI-SST: Prevención de riesgos", key: "sstPrevencion", width: 24 },
+        { header: "SGI-SST: Autocuidado", key: "sstAutocuidado", width: 24 },
+        { header: "SGI-SST: Reporte oportuno", key: "sstReporte", width: 24 },
+        { header: "SGI-SST: Participación en SST", key: "sstParticipacion", width: 24 },
       ]
 
       worksheet.columns = allColumns
@@ -383,6 +393,11 @@ export async function GET(request: Request) {
           resultadoGlobal: ev.notaFinal !== null ? Number(ev.notaFinal).toFixed(1) : "—",
           potencial: ev.notaPotencial ? Number(ev.notaPotencial).toFixed(1) : "—",
           ninebox: ev.categoriaNineBox || "—",
+          sstNormas: sstText(ev.sstNormas),
+          sstPrevencion: sstText(ev.sstPrevencion),
+          sstAutocuidado: sstText(ev.sstAutocuidado),
+          sstReporte: sstText(ev.sstReporte),
+          sstParticipacion: sstText(ev.sstParticipacion),
         }
 
         // Inicializar todas las competencias con "-"
@@ -428,6 +443,12 @@ export async function GET(request: Request) {
         ...estrategicas.map(c => ({ header: c.nombre, key: `est_${c.id}`, width: 20 })),
         // Calificación total del jefe
         { header: "Resultado Global", key: "resultadoGlobal", width: 18 },
+        // Criterios SGI - SST (independientes)
+        { header: "SGI-SST: Cumplimiento de normas", key: "sstNormas", width: 24 },
+        { header: "SGI-SST: Prevención de riesgos", key: "sstPrevencion", width: 24 },
+        { header: "SGI-SST: Autocuidado", key: "sstAutocuidado", width: 24 },
+        { header: "SGI-SST: Reporte oportuno", key: "sstReporte", width: 24 },
+        { header: "SGI-SST: Participación en SST", key: "sstParticipacion", width: 24 },
       ]
 
       worksheet.columns = allColumns
@@ -441,6 +462,11 @@ export async function GET(request: Request) {
           periodo: ev.periodo,
           fecha: new Date(ev.createdAt).toLocaleDateString("es-CO"),
           resultadoGlobal: ev.notaFinal !== null ? Number(ev.notaFinal).toFixed(1) : "—",
+          sstNormas: sstText(ev.sstNormas),
+          sstPrevencion: sstText(ev.sstPrevencion),
+          sstAutocuidado: sstText(ev.sstAutocuidado),
+          sstReporte: sstText(ev.sstReporte),
+          sstParticipacion: sstText(ev.sstParticipacion),
         }
 
         // Inicializar todas las competencias con "-"

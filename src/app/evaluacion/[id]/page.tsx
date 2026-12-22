@@ -34,6 +34,11 @@ interface EvaluacionDetalle {
   categoriaNineBox: string | null;
   feedback: string | null;
   feedforward: string | null;
+  sstNormas: boolean | null;
+  sstPrevencion: boolean | null;
+  sstAutocuidado: boolean | null;
+  sstReporte: boolean | null;
+  sstParticipacion: boolean | null;
   estado: string;
   createdAt: string;
   evaluador: {
@@ -61,7 +66,7 @@ const criterios = [
 ];
 
 const comportamientos: Record<string, Record<number, string>> = {
-  'ACTÚA CON INTEGRIDAD': { 5: 'Actúa como referente de integridad. Promueve activamente el cumplimiento de normas y valores organizacionales, influyendo positivamente en otros colaboradores.', 4: 'Demuestra un comportamiento ético consistente, cumple rigurosamente las normas y promueve buenas prácticas dentro de su equipo.', 3: 'Cumple las normas, políticas y lineamientos de la organización de manera adecuada y consistente.', 2: 'Presenta incumplimientos ocasionales o requiere recordatorios frecuentes sobre normas, procedimientos o compromisos adquiridos.', 1: 'Incumple normas, políticas o compromisos de manera recurrente, generando riesgos para la organización.' },
+  'RESPONSABILIDAD POR LOS RESULTADOS (ACCOUNTABILITY)': { 5: 'Anticipa situaciones que pueden afectar el cumplimiento de los compromisos, toma decisiones oportunas dentro de su ámbito de autonomía y promueve una coordinación efectiva entre personas o áreas, contribuyendo de manera sobresaliente a la ejecución y mejora de los procesos.', 4: 'Actúa con autonomía y proactividad frente a sus responsabilidades, toma decisiones oportunas dentro de su alcance, coordina efectivamente con las personas involucradas y realiza seguimiento a sus compromisos, anticipando y gestionando posibles desviaciones.', 3: 'Asume las responsabilidades de su cargo, toma las decisiones que le corresponden, coordina con las personas involucradas y realiza seguimiento a sus compromisos para cumplir los resultados esperados. Escala oportunamente las situaciones que exceden su ámbito de decisión.', 2: 'Requiere orientación o seguimiento frecuente para tomar decisiones dentro de su alcance, coordinar actividades o gestionar sus compromisos, ocasionando demoras o dificultades en el avance de las responsabilidades asignadas.', 1: 'Evita asumir decisiones o responsabilidades propias de su cargo, presenta dificultades recurrentes para coordinar con otros y no realiza el seguimiento necesario a sus compromisos, afectando significativamente el desarrollo de las actividades y el cumplimiento de los resultados esperados.' },
   'ORIENTACIÓN AL CLIENTE': { 5: 'Supera constantemente las expectativas del cliente, anticipa necesidades y genera experiencias altamente satisfactorias.', 4: 'Brinda soluciones oportunas y efectivas, demostrando una orientación al servicio superior a la esperada.', 3: 'Atiende adecuadamente los requerimientos del cliente, cumpliendo los tiempos y estándares establecidos.', 2: 'Atiende los requerimientos de manera parcial o presenta demoras que afectan la experiencia del cliente.', 1: 'Presenta dificultades recurrentes para atender las necesidades del cliente, generando insatisfacción o reprocesos.' },
   'ADAPTACIÓN AL CAMBIO': { 5: 'Lidera y promueve el cambio, ayudando a otros a adaptarse y generando mejoras para la organización.', 4: 'Se adapta rápidamente a nuevas condiciones y mantiene un alto nivel de desempeño ante los cambios.', 3: 'Se ajusta adecuadamente a cambios en procesos, prioridades o entorno, manteniendo los resultados esperados.', 2: 'Requiere tiempo adicional o acompañamiento para adaptarse a los cambios, afectando parcialmente su desempeño.', 1: 'Muestra resistencia frecuente al cambio, afectando el cumplimiento de objetivos o la dinámica del equipo.' },
   'ORIENTACIÓN AL LOGRO': { 5: 'Supera consistentemente las metas asignadas, prioriza adecuadamente y responde de manera sobresaliente ante situaciones de alta exigencia.', 4: 'Cumple y frecuentemente supera los objetivos establecidos, manteniendo altos niveles de productividad y efectividad.', 3: 'Cumple los objetivos y responsabilidades asignadas dentro de los tiempos y estándares esperados.', 2: 'Cumple parcialmente los objetivos o requiere seguimiento frecuente para alcanzar los resultados esperados.', 1: 'No logra los objetivos establecidos y presenta dificultades recurrentes para gestionar prioridades y responder a las exigencias del cargo.' },
@@ -601,6 +606,34 @@ export default function EvaluacionDetallePage() {
             </div>
           </section>
         )}
+
+        {(() => {
+          const sstItems = [
+            { label: 'Cumplimiento de normas', pregunta: '¿Aplica las políticas, normas, procedimientos e instrucciones del SGI establecidos por la empresa?', value: evaluacion.sstNormas },
+            { label: 'Prevención de riesgos', pregunta: '¿Aplica las medidas de prevención y control de los peligros asociados a sus actividades y utiliza adecuadamente los elementos de trabajo?', value: evaluacion.sstPrevencion },
+            { label: 'Autocuidado', pregunta: '¿Adopta prácticas de autocuidado y cumple las medidas de seguridad y salud establecidas para el desarrollo de sus funciones?', value: evaluacion.sstAutocuidado },
+            { label: 'Reporte oportuno', pregunta: '¿Reporta oportunamente las condiciones inseguras, incidentes, accidentes de trabajo y demás situaciones que puedan representar riesgos para la seguridad y salud?', value: evaluacion.sstReporte },
+            { label: 'Participación en SST', pregunta: '¿Asiste y participa en las capacitaciones, inducciones, actividades preventivas y ejercicios de preparación ante emergencias programados y aplicables a sus funciones?', value: evaluacion.sstParticipacion },
+          ];
+          if (!sstItems.some((s) => s.value !== null && s.value !== undefined)) return null;
+          const si = sstItems.filter((s) => s.value === true).length;
+          return (
+            <section className="form-section">
+              <div className="section-header"><h2 className="section-title">Criterios de evaluación de desempeño en SGI - SST<span style={{ marginLeft: '0.6rem', fontSize: '0.75rem', fontWeight: 700, color: '#0f766e', background: '#f0fdfa', padding: '0.15rem 0.6rem', borderRadius: 999 }}>{si}/5 Sí</span></h2></div>
+              <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {sstItems.map((s, idx) => (
+                  <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', padding: '0.9rem 1rem', border: '1px solid #e2e8f0', borderRadius: 10 }}>
+                    <div>
+                      <div style={{ fontWeight: 700, color: '#334155', fontSize: '0.9rem' }}>{s.label}</div>
+                      <div style={{ color: '#64748b', fontSize: '0.85rem', marginTop: '0.2rem' }}>{s.pregunta}</div>
+                    </div>
+                    <span style={{ flexShrink: 0, fontWeight: 700, fontSize: '0.8rem', padding: '0.3rem 0.9rem', borderRadius: 999, color: s.value === true ? '#047857' : s.value === false ? '#b91c1c' : '#64748b', background: s.value === true ? '#ecfdf5' : s.value === false ? '#fef2f2' : '#f1f5f9' }}>{s.value === true ? 'Sí' : s.value === false ? 'No' : '—'}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
 
         {/* Acciones */}
         <div className="form-actions">

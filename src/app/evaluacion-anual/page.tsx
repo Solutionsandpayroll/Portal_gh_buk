@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import PersonSelector from '@/components/PersonSelector';
@@ -22,8 +22,17 @@ interface RespuestaState {
   nivel: string
 }
 
-const PASOS_DESCENDENTE = ['Datos', 'Desempeño del Cargo', 'Competencias', 'Potencial', 'Retroalimentación'];
-const PASOS_ASCENDENTE = ['Datos', 'Competencias'];
+const PASOS_DESCENDENTE = ['Datos', 'Desempeño del Cargo', 'Competencias', 'Potencial', 'Retroalimentación', 'SGI - SST'];
+const PASOS_ASCENDENTE = ['Datos', 'Competencias', 'SGI - SST'];
+
+type SstKey = 'normas' | 'prevencion' | 'autocuidado' | 'reporte' | 'participacion';
+const SST_ITEMS: { key: SstKey; label: string; pregunta: string }[] = [
+  { key: 'normas', label: 'Cumplimiento de normas', pregunta: '¿Aplica las políticas, normas, procedimientos e instrucciones del SGI establecidos por la empresa?' },
+  { key: 'prevencion', label: 'Prevención de riesgos', pregunta: '¿Aplica las medidas de prevención y control de los peligros asociados a sus actividades y utiliza adecuadamente los elementos de trabajo?' },
+  { key: 'autocuidado', label: 'Autocuidado', pregunta: '¿Adopta prácticas de autocuidado y cumple las medidas de seguridad y salud establecidas para el desarrollo de sus funciones?' },
+  { key: 'reporte', label: 'Reporte oportuno', pregunta: '¿Reporta oportunamente las condiciones inseguras, incidentes, accidentes de trabajo y demás situaciones que puedan representar riesgos para la seguridad y salud?' },
+  { key: 'participacion', label: 'Participación en SST', pregunta: '¿Asiste y participa en las capacitaciones, inducciones, actividades preventivas y ejercicios de preparación ante emergencias programados y aplicables a sus funciones?' },
+];
 
 const CARGOS: { value: string; label: string; nivel: string }[] = [
   { value: 'auxiliar',    label: 'Auxiliares',    nivel: 'operativo' },
@@ -53,12 +62,12 @@ const criterios: { valor: number; label: string }[] = [
 ];
 
 const comportamientos: Record<string, Record<number, string>> = {
-  'ACTÚA CON INTEGRIDAD': {
-    5: 'Actúa como referente de integridad. Promueve activamente el cumplimiento de normas y valores organizacionales, influyendo positivamente en otros colaboradores.',
-    4: 'Demuestra un comportamiento ético consistente, cumple rigurosamente las normas y promueve buenas prácticas dentro de su equipo.',
-    3: 'Cumple las normas, políticas y lineamientos de la organización de manera adecuada y consistente.',
-    2: 'Presenta incumplimientos ocasionales o requiere recordatorios frecuentes sobre normas, procedimientos o compromisos adquiridos.',
-    1: 'Incumple normas, políticas o compromisos de manera recurrente, generando riesgos para la organización.',
+  'RESPONSABILIDAD POR LOS RESULTADOS (ACCOUNTABILITY)': {
+    5: 'Anticipa situaciones que pueden afectar el cumplimiento de los compromisos, toma decisiones oportunas dentro de su ámbito de autonomía y promueve una coordinación efectiva entre personas o áreas, contribuyendo de manera sobresaliente a la ejecución y mejora de los procesos.',
+    4: 'Actúa con autonomía y proactividad frente a sus responsabilidades, toma decisiones oportunas dentro de su alcance, coordina efectivamente con las personas involucradas y realiza seguimiento a sus compromisos, anticipando y gestionando posibles desviaciones.',
+    3: 'Asume las responsabilidades de su cargo, toma las decisiones que le corresponden, coordina con las personas involucradas y realiza seguimiento a sus compromisos para cumplir los resultados esperados. Escala oportunamente las situaciones que exceden su ámbito de decisión.',
+    2: 'Requiere orientación o seguimiento frecuente para tomar decisiones dentro de su alcance, coordinar actividades o gestionar sus compromisos, ocasionando demoras o dificultades en el avance de las responsabilidades asignadas.',
+    1: 'Evita asumir decisiones o responsabilidades propias de su cargo, presenta dificultades recurrentes para coordinar con otros y no realiza el seguimiento necesario a sus compromisos, afectando significativamente el desarrollo de las actividades y el cumplimiento de los resultados esperados.',
   },
   'ORIENTACIÓN AL CLIENTE': {
     5: 'Supera constantemente las expectativas del cliente, anticipa necesidades y genera experiencias altamente satisfactorias.',
@@ -189,7 +198,7 @@ const desempenoCargo = [
 ];
 
 const definiciones: Record<string, { descripcion: string; pregunta: string }> = {
-  'ACTÚA CON INTEGRIDAD': { descripcion: 'Capacidad para actuar con honestidad, ética y coherencia, respetando normas y valores organizacionales en todas sus decisiones y acciones.', pregunta: '¿En qué medida la persona actúa con honestidad, coherencia y respeto por las normas de la empresa en su trabajo diario?' },
+  'RESPONSABILIDAD POR LOS RESULTADOS (ACCOUNTABILITY)': { descripcion: 'Capacidad para asumir la responsabilidad por los compromisos y resultados de su gestión, tomando decisiones oportunas dentro de su ámbito de autonomía, coordinando efectivamente con las personas o áreas involucradas y respondiendo por el cumplimiento de los objetivos establecidos.', pregunta: '¿En qué medida la persona asume sus responsabilidades, toma decisiones dentro de su alcance, coordina con otros y responde por el cumplimiento de sus compromisos?' },
   'ORIENTACIÓN AL CLIENTE': { descripcion: 'Capacidad para comprender y atender las necesidades de clientes internos y externos, brindando soluciones oportunas, efectivas y alineadas con los estándares de servicio de la organización.', pregunta: '¿En qué medida la persona comprende y atiende las necesidades de los clientes internos y externos?' },
   'ADAPTACIÓN AL CAMBIO': { descripcion: 'Capacidad para ajustarse de manera ágil y positiva a cambios en procesos, prioridades o entorno, manteniendo su desempeño.', pregunta: '¿En qué medida la persona se ajusta de manera ágil y positiva a los cambios en procesos, prioridades o entorno?' },
   'ORIENTACIÓN AL LOGRO': { descripcion: 'Capacidad para actuar con sentido de urgencia, responder a las exigencias del entorno y alcanzar resultados de manera efectiva.', pregunta: '¿En qué medida la persona actúa con sentido de urgencia y alcanza resultados de manera efectiva?' },
@@ -330,6 +339,7 @@ export default function EvaluacionAnualPage() {
     tipoEvaluacion: 'descendente' | 'ascendente';
   } | null>(null);
   const [usuariosDB, setUsuariosDB] = useState<string[]>([]);
+  const [sst, setSst] = useState<Record<SstKey, boolean | null>>({ normas: null, prevencion: null, autocuidado: null, reporte: null, participacion: null });
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); fetch('/api/empleados').then(r => r.json()).then(d => { if (Array.isArray(d)) setUsuariosDB(d); }).catch(() => {}); }, []);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [paso]);
@@ -410,8 +420,21 @@ export default function EvaluacionAnualPage() {
 
   const puedeAvanzar = evaluado && cargo && fecha && periodo;
 
+  const sstCompleto = SST_ITEMS.every((it) => sst[it.key] !== null);
+  const sstBtn = (active: boolean, yes: boolean): CSSProperties => ({
+    padding: '0.6rem 1.6rem',
+    borderRadius: 10,
+    border: `1.5px solid ${active ? (yes ? '#10b981' : '#ef4444') : '#cbd5e1'}`,
+    background: active ? (yes ? '#ecfdf5' : '#fef2f2') : '#ffffff',
+    color: active ? (yes ? '#047857' : '#b91c1c') : '#475569',
+    fontWeight: 700,
+    cursor: 'pointer',
+    minWidth: 96,
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!sstCompleto) { setSubmitError('Debes responder los 5 criterios de SGI - SST.'); return; }
     setIsSubmitting(true);
     setSubmitError(null);
     const cDes = respuestasDesempeno.filter(r => r.puntuacion !== null).map(r => ({ competenciaId: r.competenciaId, puntuacion: r.puntuacion!, nivel: r.nivel }));
@@ -431,6 +454,13 @@ export default function EvaluacionAnualPage() {
         cantidadProductividad: tipoEvaluacion === 'descendente' ? cantidadProductividad : null,
         tiempoOportunidad: tipoEvaluacion === 'descendente' ? tiempoOportunidad : null,
         tipoEvaluacion,
+        sst: {
+          normas: sst.normas as boolean,
+          prevencion: sst.prevencion as boolean,
+          autocuidado: sst.autocuidado as boolean,
+          reporte: sst.reporte as boolean,
+          participacion: sst.participacion as boolean,
+        },
       });
       setResultado(result); setSubmitted(true); window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) { setSubmitError(err instanceof Error ? err.message : 'Error al guardar.'); }
@@ -563,7 +593,7 @@ export default function EvaluacionAnualPage() {
             </div>
           )}
           <div className="success-actions">
-            <button className="btn-outline-destr" onClick={() => { setEvaluado(''); setCargo(''); setFecha(''); setFeedback(''); setFeedforward(''); setTodasRespuestas([]); setPaso(1); setSubmitted(false); setSubmitError(null); setResultado(null); setIniciado(false); }}>Nueva evaluación</button>
+            <button className="btn-outline-destr" onClick={() => { setEvaluado(''); setCargo(''); setFecha(''); setFeedback(''); setFeedforward(''); setTodasRespuestas([]); setSst({ normas: null, prevencion: null, autocuidado: null, reporte: null, participacion: null }); setPaso(1); setSubmitted(false); setSubmitError(null); setResultado(null); setIniciado(false); }}>Nueva evaluación</button>
             <Link href="/" className="btn-primary-destr">Volver al inicio</Link>
           </div>
         </div>
@@ -744,6 +774,33 @@ export default function EvaluacionAnualPage() {
             </>
           )}
 
+          {/* SGI - SST - paso final (ambos tipos) */}
+          {paso === (tipoEvaluacion === 'descendente' ? 6 : 3) && (
+            <section className="form-section form-section--competencias">
+              <div className="section-header"><h2 className="section-title">Criterios de evaluación de desempeño en SGI - SST<span className="ea-peso-badge ea-peso-badge--info">Independiente · No aporta al resultado global</span></h2><p className="section-subtitle">Responde Sí o No a cada criterio</p></div>
+              <div className="competencias-group">
+                <div className="competencias-list">
+                  {SST_ITEMS.map((it) => (
+                    <div key={it.key} className="competencia-row">
+                      <div className="competencia-info">
+                        <span className="competencia-nombre">{it.label}</span>
+                        <span className="competencia-pregunta-label">Pregunta</span>
+                        <p className="competencia-pregunta">{it.pregunta}</p>
+                      </div>
+                      <div className="competencia-score">
+                        <span className="score-label">Respuesta</span>
+                        <div style={{ display: 'flex', gap: '0.75rem' }}>
+                          <button type="button" onClick={() => setSst((s) => ({ ...s, [it.key]: true }))} style={sstBtn(sst[it.key] === true, true)}>Sí</button>
+                          <button type="button" onClick={() => setSst((s) => ({ ...s, [it.key]: false }))} style={sstBtn(sst[it.key] === false, false)}>No</button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* Resumen - último paso según tipo */}
           {((paso === 5 && tipoEvaluacion === 'descendente') || (paso === 2 && tipoEvaluacion === 'ascendente')) && (resultadoGlobal !== null || notaCompetencias !== null || notaPotencial !== null) && (
             <div className="ea-resumen">
@@ -792,12 +849,12 @@ export default function EvaluacionAnualPage() {
           <div className="form-actions">
             {paso > 1 && <button type="button" className="btn-cancel" onClick={() => setPaso(p => p - 1)}>← Anterior</button>}
             <Link href="/" className="btn-cancel">Cancelar</Link>
-            {paso < (tipoEvaluacion === 'descendente' ? 5 : 2) ? (
+            {paso < (tipoEvaluacion === 'descendente' ? 6 : 3) ? (
               <button type="button" className="btn-submit" onClick={(e) => { e.preventDefault(); setPaso(p => p + 1); }} disabled={!puedeAvanzar && paso === 1}>
                 Siguiente →
               </button>
             ) : (
-              <button type="submit" className="btn-submit" disabled={isSubmitting}>
+              <button type="submit" className="btn-submit" disabled={isSubmitting || !sstCompleto}>
                 {isSubmitting ? <><span className="destr-spinner" />Guardando...</> : 'Guardar Evaluación'}
               </button>
             )}

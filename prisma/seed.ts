@@ -10,7 +10,7 @@ const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL! })
 const prisma = new PrismaClient({ adapter })
 
 const competencias = [
-  { tipo: "transversal", nombre: "ACTÚA CON INTEGRIDAD" },
+  { tipo: "transversal", nombre: "RESPONSABILIDAD POR LOS RESULTADOS (ACCOUNTABILITY)" },
   { tipo: "transversal", nombre: "ORIENTACIÓN AL CLIENTE" },
   { tipo: "transversal", nombre: "ADAPTACIÓN AL CAMBIO" },
   { tipo: "estrategico", nombre: "DESARROLLO DE EQUIPOS DE ALTO DESEMPEÑO" },
